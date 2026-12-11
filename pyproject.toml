@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kicad-loop-check"
+version = "0.1.0"
+description = "Loop inductance of the switching loops on a KiCad board, solved with FastHenry"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Aaron Snyder" }]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+kicad-loop-check = "kicad_loop_check.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
