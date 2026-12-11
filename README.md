@@ -20,14 +20,15 @@ $ kicad-loop-inductance hw/tag-board/tag-board.kicad_pcb
 
 ```
 pip install git+https://github.com/aqsnyder/kicad-loop-inductance
-scripts/build_fasthenry.sh            # from a clone: builds fasthenry into ~/.local/bin
+kicad-loop-inductance-fasthenry       # builds the solver into ~/.local/bin (or the folder you name)
 ```
 
 Python 3.11 or newer and numpy. No KiCad install is needed: only the board file is read.
 
-FastHenry isn't on PyPI or in the distro repositories, so `scripts/build_fasthenry.sh` clones it at a
-pinned commit and builds it (needs git, make and a C compiler; about 20 seconds). The tool looks for
-`fasthenry` in `--fasthenry`, then `$FASTHENRY`, then `PATH`. On Windows, run it under WSL.
+FastHenry isn't on PyPI or in the distro repositories, so `kicad-loop-inductance-fasthenry` clones it at
+a pinned commit and builds it (needs git, make and a C compiler; about 20 seconds). The tool looks for
+`fasthenry` in `--fasthenry`, then `$FASTHENRY`, then `PATH`, then `~/.local/bin`. On Windows, run it
+under WSL.
 
 ## The loops file
 
@@ -115,18 +116,19 @@ Exit code 0: every loop is closed and within its limit. 1: a loop is open or ove
 ## In CI
 
 ```yaml
-- run: pip install git+https://github.com/aqsnyder/kicad-loop-inductance      # pin a tag once one is cut
-- run: |
-    git clone https://github.com/aqsnyder/kicad-loop-inductance /tmp/kli
-    /tmp/kli/scripts/build_fasthenry.sh "$HOME/.local/bin"
-- run: kicad-loop-inductance hw/my-board/my-board.kicad_pcb
+- run: pip install git+https://github.com/aqsnyder/kicad-loop-inductance@v0.1.1
+- run: kicad-loop-inductance-fasthenry
+- run: kicad-loop-inductance hw/my-board/my-board.kicad_pcb | tee -a "$GITHUB_STEP_SUMMARY"
+  shell: bash        # bash runs with pipefail, so the step fails when a loop does
 ```
+
+No KiCad is needed in the job, and the table lands in the run summary.
 
 ## Development
 
 ```
 pip install -e ".[test]"
-scripts/build_fasthenry.sh
+kicad-loop-inductance-fasthenry
 pytest
 ```
 

@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -12,12 +13,55 @@ class SolverError(Exception):
     pass
 
 
+REPO = "https://github.com/ediloren/FastHenry2.git"
+REV = "363e43e"                  # Linux/Unix version 3.0.1 on the master branch
+CFLAGS = "-O2 -fcommon -std=gnu89 -w -DFOUR -m64"    # the old C needs -fcommon and gnu89 with a current gcc
+DEFAULT_DIR = Path.home() / ".local" / "bin"
+
+
 def find_binary(explicit=None):
-    for c in (explicit, os.environ.get("FASTHENRY"), shutil.which("fasthenry")):
+    for c in (explicit, os.environ.get("FASTHENRY"), shutil.which("fasthenry"), DEFAULT_DIR / "fasthenry"):
         if c and Path(c).is_file():
             return str(c)
-    raise SolverError("fasthenry not found. Build it with scripts/build_fasthenry.sh, then put it on PATH, "
-                      "set FASTHENRY=/path/to/fasthenry or pass --fasthenry")
+    raise SolverError("fasthenry not found. Build it with kicad-loop-inductance-fasthenry, or put your own on "
+                      "PATH, set FASTHENRY=/path/to/fasthenry or pass --fasthenry")
+
+
+def build(dest=None):
+    """Clone FastHenry at the pinned commit, build it and copy the binary into `dest`. Returns its path."""
+    dest = Path(dest) if dest else DEFAULT_DIR
+    for tool in ("git", "make", "cc"):
+        if not shutil.which(tool):
+            raise SolverError(f"building FastHenry needs git, make and a C compiler; {tool} isn't on PATH")
+    with tempfile.TemporaryDirectory(prefix="fasthenry-build-") as tmp:
+        src = Path(tmp) / "FastHenry2"
+        steps = (["git", "clone", "-q", REPO, str(src)], ["git", "-C", str(src), "checkout", "-q", REV],
+                 ["make", "-C", str(src), "fasthenry", f"CFLAGS={CFLAGS}"])
+        for cmd in steps:
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0:
+                tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-20:])
+                raise SolverError(f"{' '.join(cmd[:2])} failed:\n{tail}")
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / "bin" / "fasthenry", dest / "fasthenry")
+    return dest / "fasthenry"
+
+
+def build_main(argv=None):
+    """kicad-loop-inductance-fasthenry [DIR]: build FastHenry into DIR (default ~/.local/bin)."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="kicad-loop-inductance-fasthenry", description=(
+        "Build FastHenry (the MIT inductance solver) from source at a pinned commit and install the binary. "
+        "Needs git, make and a C compiler; takes about 20 seconds."))
+    ap.add_argument("dir", nargs="?", help=f"where the binary goes (default {DEFAULT_DIR}, which "
+                                           "kicad-loop-inductance also searches)")
+    a = ap.parse_args(argv)
+    try:
+        print(f"installed {build(a.dir)}")
+    except SolverError as e:
+        print(f"kicad-loop-inductance-fasthenry: {e}", file=sys.stderr)
+        return 2
+    return 0
 
 
 def solve(text, freq, binary=None, keep=None, timeout=1800):

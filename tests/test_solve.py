@@ -10,7 +10,7 @@ from boards import rectangle_loop, trace_over_plane
 try:
     fasthenry.find_binary()
 except fasthenry.SolverError:
-    pytestmark = pytest.mark.skip(reason="fasthenry not installed (scripts/build_fasthenry.sh)")
+    pytestmark = pytest.mark.skip(reason="fasthenry not installed (run kicad-loop-inductance-fasthenry)")
 
 MU0 = 4e-7 * math.pi
 
