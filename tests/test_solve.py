@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from kicad_loop_check import board, cli, fasthenry, model
+from kicad_loop_inductance import board, cli, fasthenry, model
 
 from boards import rectangle_loop, trace_over_plane
 

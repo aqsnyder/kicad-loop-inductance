@@ -1,7 +1,7 @@
-"""kicad-loop-check: loop inductance of the switching loops on a KiCad board.
+"""kicad-loop-inductance: loop inductance of the switching loops on a KiCad board.
 
-    kicad-loop-check hw/my-board/my-board.kicad_pcb            # reads my-board.loops.toml beside it
-    kicad-loop-check board.kicad_pcb -c loops.toml --json out.json
+    kicad-loop-inductance hw/my-board/my-board.kicad_pcb            # reads my-board.loops.toml beside it
+    kicad-loop-inductance board.kicad_pcb -c loops.toml --json out.json
 
 Exit code 0: every loop is closed and within its limit. 1: a loop is open or over its limit.
 2: the board, the loops file or FastHenry couldn't be used.
@@ -49,7 +49,7 @@ def table(results):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="kicad-loop-check", description=__doc__,
+    ap = argparse.ArgumentParser(prog="kicad-loop-inductance", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("board", help="the .kicad_pcb (pours filled and saved)")
     ap.add_argument("-c", "--config", help="loops file (default: <board>.loops.toml beside the board)")
@@ -81,7 +81,7 @@ def main(argv=None):
         with ThreadPoolExecutor(max(1, a.jobs)) as ex:
             results = list(ex.map(lambda lp: run_loop(b, lp, cfg, binary, a.keep), loops))
     except (FileNotFoundError, ValueError, tomllib.TOMLDecodeError, fasthenry.SolverError) as e:
-        print(f"kicad-loop-check: {e}", file=sys.stderr)
+        print(f"kicad-loop-inductance: {e}", file=sys.stderr)
         return 2
     print(table(results))
     if a.json:

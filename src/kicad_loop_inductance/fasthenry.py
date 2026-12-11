@@ -23,7 +23,7 @@ def find_binary(explicit=None):
 def solve(text, freq, binary=None, keep=None, timeout=1800):
     """Returns (R ohm, L henry) seen at the model's port at `freq`."""
     exe = find_binary(binary)
-    tmp = Path(tempfile.mkdtemp(prefix="loopcheck-"))
+    tmp = Path(tempfile.mkdtemp(prefix="loop-inductance-"))
     try:
         (tmp / "loop.inp").write_text(text)
         try:

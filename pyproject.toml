@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kicad-loop-check"
+name = "kicad-loop-inductance"
 version = "0.1.0"
 description = "Loop inductance of the switching loops on a KiCad board, solved with FastHenry"
 readme = "README.md"
@@ -17,7 +17,7 @@ dependencies = ["numpy>=1.24"]
 test = ["pytest>=7"]
 
 [project.scripts]
-kicad-loop-check = "kicad_loop_check.cli:main"
+kicad-loop-inductance = "kicad_loop_inductance.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

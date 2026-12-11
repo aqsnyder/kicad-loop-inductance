@@ -271,7 +271,7 @@ def build(board, port, path, freq=1e7, margin=4.0, mesh=0.25):
     live = [i for i in range(len(n.keys)) if root(i) == keep]
     name = {i: f"N{i}" for i in live}
 
-    out = [f"* kicad-loop-check: {board.path.name}, port {port}, path {' '.join(path)}",
+    out = [f"* kicad-loop-inductance: {board.path.name}, port {port}, path {' '.join(path)}",
            ".units mm", f".default sigma={SIGMA_CU:g} nhinc=1 nwinc=1"]
     for i in live:
         k = n.keys[i]

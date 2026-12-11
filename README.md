@@ -1,4 +1,4 @@
-# kicad-loop-check
+# kicad-loop-inductance
 
 **Loop inductance of the switching loops on a KiCad board, in nH, solved from the real copper with FastHenry.**
 
@@ -9,7 +9,7 @@ filled pours of each loop you name, hands them to [FastHenry](https://github.com
 check fails when layout makes it worse, on your PC or in CI.
 
 ```
-$ kicad-loop-check hw/tag-board/tag-board.kicad_pcb
+$ kicad-loop-inductance hw/tag-board/tag-board.kicad_pcb
 | Loop | L (nH) | Limit (nH) | R (mΩ) | Result |
 |---|---|---|---|---|
 | EPD boost: Q2, D1, VGH cap C14 | 51.6 | 8 | 238 | OVER LIMIT |
@@ -19,7 +19,7 @@ $ kicad-loop-check hw/tag-board/tag-board.kicad_pcb
 ## Install
 
 ```
-pip install git+https://github.com/aqsnyder/kicad-loop-check
+pip install git+https://github.com/aqsnyder/kicad-loop-inductance
 scripts/build_fasthenry.sh            # from a clone: builds fasthenry into ~/.local/bin
 ```
 
@@ -115,11 +115,11 @@ Exit code 0: every loop is closed and within its limit. 1: a loop is open or ove
 ## In CI
 
 ```yaml
-- run: pip install git+https://github.com/aqsnyder/kicad-loop-check      # pin a tag once one is cut
+- run: pip install git+https://github.com/aqsnyder/kicad-loop-inductance      # pin a tag once one is cut
 - run: |
-    git clone https://github.com/aqsnyder/kicad-loop-check /tmp/klc
-    /tmp/klc/scripts/build_fasthenry.sh "$HOME/.local/bin"
-- run: kicad-loop-check hw/my-board/my-board.kicad_pcb
+    git clone https://github.com/aqsnyder/kicad-loop-inductance /tmp/kli
+    /tmp/kli/scripts/build_fasthenry.sh "$HOME/.local/bin"
+- run: kicad-loop-inductance hw/my-board/my-board.kicad_pcb
 ```
 
 ## Development
